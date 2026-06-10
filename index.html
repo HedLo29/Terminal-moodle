@@ -1,0 +1,42 @@
+<style>
+#dsw{background:#060a06;padding:28px 36px;font-family:'Courier New',monospace;
+  min-height:340px;display:flex;flex-direction:column;justify-content:center;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,.018) 2px,rgba(0,255,65,.018) 4px)}
+#dsh{color:#1a5a22;font-size:10px;letter-spacing:3px;margin-bottom:18px}
+#dst{color:#00ff41;font-size:13px;line-height:2.1;text-shadow:0 0 6px #00bb30;min-height:100px}
+#dsb{display:none;margin-top:26px;background:transparent;border:1px solid #0e3015;
+  color:#00cc33;padding:11px 18px;font-family:'Courier New',monospace;font-size:12px;
+  letter-spacing:1px;cursor:pointer;text-align:left;text-shadow:0 0 4px #00aa28}
+#dsb:hover{border-color:#00ff41;background:#0a180c;color:#00ff41}
+.dsc{animation:dsb .8s step-end infinite}
+@keyframes dsb{0%,100%{opacity:1}50%{opacity:0}}
+</style>
+<div id="dsw">
+  <div id="dsh">TERMINAL-7 // BIBLIOTHÈQUE // SECTEUR B</div>
+  <div id="dst"></div>
+  <button id="dsb" onclick="location.href='URL_ACTIVITE_SUIVANTE'">
+    &gt; Accéder aux archives du Secteur B →
+  </button>
+</div>
+<script>
+(function(){
+  var L=["Vous avancez dans le couloir plongé dans le noir.",
+    "Au fond de la salle des archives, un écran brille faiblement.",
+    "> CONNEXION ÉTABLIE...",
+    "> FICHIER RÉCUPÉRÉ : PROTOCOLE_LUMIÈRE.TXT",
+    "> \"La vérité se trouve dans les archives.",
+    ">  Consultez le Secteur B. Code Dewey : 616.8\""],
+  li=0,ci=0,buf="",
+  el=document.getElementById("dst"),
+  btn=document.getElementById("dsb");
+  function t(){
+    if(li>=L.length){el.innerHTML=buf.replace(/\n/g,"<br>");btn.style.display="block";return;}
+    var l=L[li];
+    if(ci<l.length){buf+=l[ci++];
+      el.innerHTML=buf.replace(/\n/g,"<br>")+"<span class='dsc'>█</span>";
+      setTimeout(t,l.charAt(0)==">"?28:46);
+    }else{buf+="\n";li++;ci=0;setTimeout(t,420);}
+  }
+  setTimeout(t,600);
+})()
+</script>
