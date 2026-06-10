@@ -1,42 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dernier Signal</title>
 <style>
-#dsw{background:#060a06;padding:28px 36px;font-family:'Courier New',monospace;
-  min-height:340px;display:flex;flex-direction:column;justify-content:center;
-  background-image:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,.018) 2px,rgba(0,255,65,.018) 4px)}
-#dsh{color:#1a5a22;font-size:10px;letter-spacing:3px;margin-bottom:18px}
-#dst{color:#00ff41;font-size:13px;line-height:2.1;text-shadow:0 0 6px #00bb30;min-height:100px}
-#dsb{display:none;margin-top:26px;background:transparent;border:1px solid #0e3015;
-  color:#00cc33;padding:11px 18px;font-family:'Courier New',monospace;font-size:12px;
-  letter-spacing:1px;cursor:pointer;text-align:left;text-shadow:0 0 4px #00aa28}
-#dsb:hover{border-color:#00ff41;background:#0a180c;color:#00ff41}
-.dsc{animation:dsb .8s step-end infinite}
-@keyframes dsb{0%,100%{opacity:1}50%{opacity:0}}
+  /* ── Reset ───────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Page ────────────────────────────────────────────── */
+  html, body {
+    width: 100%; height: 100%;
+    background: #060a06;
+    font-family: 'Courier New', Courier, monospace;
+    color: #00ff41;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ── Scanlines ───────────────────────────────────────── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px, transparent 2px,
+      rgba(0, 255, 65, 0.018) 2px, rgba(0, 255, 65, 0.018) 4px
+    );
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ── Wrapper ─────────────────────────────────────────── */
+  .wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 4vh 6vw;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* ── Header ──────────────────────────────────────────── */
+  .term-header {
+    font-size: clamp(11px, 1.2vw, 14px);
+    letter-spacing: .4em;
+    color: #1a5a22;
+    margin-bottom: 3vh;
+    text-transform: uppercase;
+  }
+
+  /* ── Narrative text ──────────────────────────────────── */
+  .term-text {
+    font-size: clamp(15px, 2vw, 22px);
+    line-height: 2.2;
+    color: #00ff41;
+    text-shadow: 0 0 6px #00bb30;
+    min-height: 20vh;
+    width: 100%;
+    margin-bottom: 4vh;
+  }
+
+  /* ── Choice button ───────────────────────────────────── */
+  .choice-wrap { display: none; width: 100%; }
+
+  .choice-label {
+    font-size: clamp(10px, 1vw, 13px);
+    letter-spacing: .3em;
+    color: #1a5a22;
+    margin-bottom: 1vh;
+  }
+
+  .choice-btn {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid #0e3015;
+    color: #00cc33;
+    padding: 1.2vh 2vw;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(13px, 1.6vw, 18px);
+    letter-spacing: .08em;
+    cursor: pointer;
+    text-align: left;
+    text-shadow: 0 0 4px #00aa28;
+    text-decoration: none;
+    transition: border-color .15s, background .15s, color .15s, text-shadow .15s;
+  }
+  .choice-btn:hover {
+    border-color: #00ff41;
+    background: #0a180c;
+    color: #00ff41;
+    text-shadow: 0 0 8px #00ff41;
+  }
+
+  /* ── Cursor ──────────────────────────────────────────── */
+  .cur { animation: blink .8s step-end infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── Glitch : shift chromatique ──────────────────────── */
+  @keyframes shift {
+    0%   { transform: none; color: #00ff41; text-shadow: 0 0 6px #00bb30; }
+    10%  { transform: translate(-7px, 1px) skewX(-3deg);
+           color: #ff3366;
+           text-shadow: 5px 0 #00ffff, -4px 0 #ff0040, 0 0 12px #ff0040; }
+    25%  { transform: translate(7px, -1px) skewX(2deg);
+           color: #00ffff;
+           text-shadow: -5px 0 #ff3366, 4px 0 #ff0040; }
+    40%  { transform: translate(-4px, 0); color: #ff3366; text-shadow: 3px 0 #00ffff; }
+    65%  { transform: translate(3px, 1px) scaleX(1.01);
+           color: #00ff41; text-shadow: 0 0 8px #00bb30; }
+    85%  { transform: translate(-1px, 0); color: #00ff41; }
+    100% { transform: none; color: #00ff41; text-shadow: 0 0 6px #00bb30; }
+  }
+
+  /* ── Glitch : flicker ────────────────────────────────── */
+  @keyframes flicker {
+    0%   { opacity: 1;  }
+    10%  { opacity: .15; }
+    20%  { opacity: .9;  }
+    35%  { opacity: .1;  }
+    50%  { opacity: .85; }
+    65%  { opacity: .05; }
+    80%  { opacity: .7;  }
+    90%  { opacity: .3;  }
+    100% { opacity: 1;  }
+  }
+
+  .g-shift   { animation: shift   .18s steps(1) forwards; }
+  .g-flicker { animation: flicker .32s steps(1) forwards; }
 </style>
-<div id="dsw">
-  <div id="dsh">TERMINAL-7 // BIBLIOTHÈQUE // SECTEUR B</div>
-  <div id="dst"></div>
-  <button id="dsb" onclick="location.href='URL_ACTIVITE_SUIVANTE'">
-    &gt; Accéder aux archives du Secteur B →
-  </button>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="term-header">TERMINAL-7 // BIBLIOTHÈQUE UNIVERSITAIRE // SECTEUR B</div>
+  <div class="term-text" id="ttext"></div>
+  <div class="choice-wrap" id="choice-wrap">
+    <div class="choice-label">ACTION :</div>
+    <!-- ╔══════════════════════════════════════════════════╗
+         ║  REMPLACEZ L'ATTRIBUT href PAR VOTRE URL MOODLE ║
+         ╚══════════════════════════════════════════════════╝ -->
+    <a class="choice-btn" href="https://moodleubo.univ-brest.fr/moodle/course/section.php?id=70261" target="_top">
+      &gt; Accéder aux archives du Secteur B &rarr;
+    </a>
+  </div>
 </div>
+
 <script>
-(function(){
-  var L=["Vous avancez dans le couloir plongé dans le noir.",
+  /* ═══════════════════════════════════════════════════════
+     SCÉNARIO — modifiez les lignes ci-dessous librement
+     ═══════════════════════════════════════════════════════ */
+  var LINES = [
+    "TERMINAL-7 // BIOS v2.3.1 // SECTEUR B",
+    "ALIMENTATION DE SECOURS........... ACTIVE",
+    "DIAGNOSTIC MÉMOIRE................ ÉCHEC",
+    "PROTOCOLES DE SÉCURITÉ............ CONTOURNÉS",
+    ">>CHARGEMENT<<",
+    "[████████░░░░░░░░]  47%",
+    "[████████████░░░░]  71%",
+    "[████████████████] 100%",
+    "ACCÈS AUTORISÉ. BIENVENUE.",
+    " ",
+    "Vous avancez dans le couloir plongé dans le noir.",
     "Au fond de la salle des archives, un écran brille faiblement.",
     "> CONNEXION ÉTABLIE...",
     "> FICHIER RÉCUPÉRÉ : PROTOCOLE_LUMIÈRE.TXT",
     "> \"La vérité se trouve dans les archives.",
-    ">  Consultez le Secteur B. Code Dewey : 616.8\""],
-  li=0,ci=0,buf="",
-  el=document.getElementById("dst"),
-  btn=document.getElementById("dsb");
-  function t(){
-    if(li>=L.length){el.innerHTML=buf.replace(/\n/g,"<br>");btn.style.display="block";return;}
-    var l=L[li];
-    if(ci<l.length){buf+=l[ci++];
-      el.innerHTML=buf.replace(/\n/g,"<br>")+"<span class='dsc'>█</span>";
-      setTimeout(t,l.charAt(0)==">"?28:46);
-    }else{buf+="\n";li++;ci=0;setTimeout(t,420);}
+    ">  Consultez le Secteur B. Code Dewey : 616.8\""
+  ];
+
+  /* ─── Typewriter ─────────────────────────────────────── */
+  var li = 0, ci = 0, buf = "";
+  var tel  = document.getElementById("ttext");
+  var cwrap = document.getElementById("choice-wrap");
+
+  function typeNext() {
+    if (li >= LINES.length) {
+      tel.innerHTML = buf.replace(/\n/g, "<br>");
+      cwrap.style.display = "block";
+      return;
+    }
+    var line = LINES[li];
+    if (ci < line.length) {
+      buf += line[ci++];
+      tel.innerHTML = buf.replace(/\n/g, "<br>") + '<span class="cur">█</span>';
+      var delay = line.charAt(0) === ">" || line.charAt(0) === "[" ? 28 : 44;
+      setTimeout(typeNext, delay);
+    } else {
+      buf += "\n";
+      li++; ci = 0;
+      setTimeout(typeNext, 420);
+    }
   }
-  setTimeout(t,600);
-})()
+  setTimeout(typeNext, 700);
+
+  /* ─── Glitch engine ──────────────────────────────────── */
+  var GC = "╔╗╚╝║═╠╣╦╩░▒▓█▄▀■◆╪┼╫ÆØ∑∂01001101ERROR";
+
+  function scheduleGlitch() {
+    setTimeout(doGlitch, 1800 + Math.random() * 4000);
+  }
+
+  function doGlitch() {
+    var r = Math.random();
+    if      (r < .45) scramble();
+    else if (r < .75) shiftGlitch();
+    else               flicker();
+    scheduleGlitch();
+  }
+
+  /* Scramble : corruption aléatoire de ~9% des caractères */
+  function scramble() {
+    if (!buf.trim()) return;
+    var orig = tel.innerHTML;
+    tel.innerHTML = buf.replace(/\n/g, "<br>").split("").map(function(c) {
+      if (c === "<" || c === ">" || c === " ") return c;
+      if (Math.random() < .09) {
+        var col = Math.random() < .5 ? "#ff3366" : "#00ffff";
+        return '<span style="color:' + col + ';opacity:.95">'
+             + GC[Math.floor(Math.random() * GC.length)]
+             + '</span>';
+      }
+      return c;
+    }).join("") + '<span class="cur">█</span>';
+    setTimeout(function() { tel.innerHTML = orig; }, 70 + Math.random() * 80);
+  }
+
+  /* Shift : double rebond avec aberration chromatique */
+  function shiftGlitch() {
+    if (!buf.trim()) return;
+    tel.classList.add("g-shift");
+    setTimeout(function() {
+      tel.classList.remove("g-shift");
+      setTimeout(function() {
+        tel.classList.add("g-shift");
+        setTimeout(function() { tel.classList.remove("g-shift"); }, 140);
+      }, 80);
+    }, 200);
+  }
+
+  /* Flicker : vacillement de l'ensemble du terminal */
+  function flicker() {
+    var wrap = document.querySelector(".wrap");
+    wrap.classList.add("g-flicker");
+    setTimeout(function() { wrap.classList.remove("g-flicker"); }, 320);
+  }
+
+  setTimeout(scheduleGlitch, 2000);
 </script>
+</body>
+</html>
